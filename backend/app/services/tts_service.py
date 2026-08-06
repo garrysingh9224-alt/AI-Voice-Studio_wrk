@@ -1,20 +1,30 @@
 from pathlib import Path
-from app.adapters.chatterbox import ChatterboxAdapter
+
+from app.engines.engine_manager import EngineManager
 
 
 class TTSService:
 
     def __init__(self):
-        self.engine = ChatterboxAdapter()
-        self.engine.load()
+        self.engine_manager = EngineManager()
 
-    def generate(self, text: str):
+    def generate(
+        self,
+        text: str,
+        engine: str = "chatterbox",
+    ):
+
         output_dir = Path("output")
         output_dir.mkdir(exist_ok=True)
 
         output_file = output_dir / "story.wav"
 
-        return self.engine.generate(
+        tts_engine = self.engine_manager.get_engine(engine)
+
+        return tts_engine.generate(
             text=text,
-            output_file=str(output_file)
+            output_file=str(output_file),
         )
+
+    def available_engines(self):
+        return self.engine_manager.list_engines()
